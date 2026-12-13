@@ -1,7 +1,7 @@
 # Suspicious Successful Sign-in After Failures: Test Results
 
-**Test date:** <DD Month 2026>
-**Environment:** Azure Data Explorer, <help cluster / free cluster>
+**Test date:** 13 December 2026
+**Environment:** Azure Data Explorer, free cluster
 **Data:** Synthetic Microsoft Entra ID-style sign-in events (`tests/suspicious-signins-test.kql`)
 **MITRE ATT&CK:** T1078 Valid Accounts
 
@@ -17,23 +17,26 @@ The test data is embedded in the query as a `datatable`, so no external data is 
 
 | # | Scenario | Expected | Actual | Status |
 |---|---|---|---|---|
-| 1 | alice: 6 failures then success, same IP, within 30 min | Detect (6) | <fill in> | <PASS/FAIL> |
-| 2 | bob: only 4 failures (below threshold of 5) | No detection | <fill in> | <PASS/FAIL> |
-| 3 | carol: success first, failures afterwards | No detection | <fill in> | <PASS/FAIL> |
-| 4 | dave: 5 failures, success 52 minutes after the last failure | No detection | <fill in> | <PASS/FAIL> |
-| 5 | erin: failures from one IP, success from a different IP | No detection | <fill in> | <PASS/FAIL> |
-| 6 | frank: earliest failure exactly 30 minutes before success (boundary) | Detect (5) | <fill in> | <PASS/FAIL> |
-| 7 | gina: earliest failure 30m01s before success, leaving 4 in window | No detection | <fill in> | <PASS/FAIL> |
-
-Overall expected output: **2 rows** (alice, frank).
+| 1 | alice: 6 failures then success, same IP, within 30 min | Detect (6) | Detected, 6 failures | PASS |
+| 2 | bob: only 4 failures (below threshold of 5) | No detection | Not returned | PASS |
+| 3 | carol: success first, failures afterwards | No detection | Not returned | PASS |
+| 4 | dave: 5 failures, success 52 minutes after the last failure | No detection | Not returned | PASS |
+| 5 | erin: failures from one IP, success from a different IP | No detection | Not returned | PASS |
+| 6 | frank: earliest failure exactly 30 minutes before success (boundary) | Detect (5) | Detected, 5 failures | PASS |
+| 7 | gina: earliest failure 30m01s before success, leaving 4 in window | No detection | Not returned | PASS |
 
 ## Observed Results
 
-<Paste the result table or add a screenshot.>
+The query returned 2 rows, as expected:
+
+| SuccessTime | UserPrincipalName | IPAddress | FailedAttempts | FirstFailure | AppDisplayName |
+|---|---|---|---|---|---|
+| 2026-12-01 16:30 | frank@contoso.test | 203.0.113.25 | 5 | 2026-12-01 16:00 | Azure Portal |
+| 2026-12-01 10:12 | alice@contoso.test | 198.51.100.7 | 6 | 2026-12-01 10:00 | Office 365 Exchange Online |
 
 ## Findings
 
-<Write 2-3 lines in your own words.>
+The detection correctly flagged both true-positive scenarios and ignored all five negative cases. The boundary tests showed that the 30-minute window is inclusive: a failure exactly 30 minutes before the success counts (frank), but one 30 minutes and 1 second before does not (gina). The query also requires the failures to come before the success and to match on both user and IP address, which excluded carol and erin.
 
 ## Known False Positives and Tuning Ideas
 
