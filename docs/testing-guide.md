@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document describes how I plan to test and validate the KQL detection queries in this repository using authorised Microsoft Sentinel lab data.
+This document describes how the KQL detection queries in this repository are tested and validated. Tests use synthetic Microsoft Entra ID-style sign-in data in Azure Data Explorer (lab only). Test results are recorded in the `docs/` folder, and the test data is in `tests/`.
 
 ## 1. Password Spray Detection
 
@@ -22,7 +22,7 @@ The query should identify:
 
 1. Prepare synthetic Microsoft Entra ID sign-in records.
 2. Include failed sign-ins across multiple test accounts.
-3. Run the detection query against the appropriate lab table.
+3. Run the detection query against the test data.
 4. Check whether the expected IP address is identified.
 5. Adjust the detection thresholds if necessary.
 
@@ -31,6 +31,8 @@ The query should identify:
 - Legitimate authentication failures caused by shared network addresses.
 - Misconfigured applications or automated sign-in processes.
 - Multiple users experiencing authentication problems behind the same NAT address.
+
+**Results:** [password-spray-test-results.md](password-spray-test-results.md)
 
 ## 2. Suspicious Successful Sign-in Detection
 
@@ -50,26 +52,33 @@ The query should identify:
 ### Testing approach
 
 1. Prepare synthetic failed and successful sign-in events.
-2. Run the KQL query against lab data.
+2. Run the KQL query against the test data.
 3. Verify that failures occurring after a successful sign-in are excluded.
 4. Check the returned user, IP address and timestamps.
 5. Review possible false positives.
 
+**Test data:** [tests/suspicious-signins-test.kql](../tests/suspicious-signins-test.kql)
+**Results:** [suspicious-signins-test-results.md](suspicious-signins-test-results.md)
+
 ## 3. Validation Checklist
 
-- [ ] Query executes without syntax errors.
-- [ ] Required tables and columns are available.
-- [ ] Expected test events are detected.
-- [ ] Benign test events are excluded where appropriate.
-- [ ] False positives are documented.
-- [ ] Results and limitations are recorded.
+- [x] Query executes without syntax errors.
+- [x] Test data contains the required `SigninLogs` columns.
+- [x] Expected test events are detected.
+- [x] Benign test events are excluded where appropriate.
+- [x] False positives are documented.
+- [x] Results and limitations are recorded.
+- [ ] Deployed and validated in a live Microsoft Sentinel workspace.
+- [ ] Tuned against real sign-in volumes.
 
 ## 4. Current Status
 
-**Status:** Testing planned.
+**Status:** Tested on synthetic data in Azure Data Explorer (password spray and suspicious sign-in).
 
-These queries have been created as learning exercises. They have not yet been validated against a Microsoft Sentinel lab environment or production dataset.
+Results: see [password-spray-test-results.md](password-spray-test-results.md) and [suspicious-signins-test-results.md](suspicious-signins-test-results.md).
+
+Not yet deployed to a live Microsoft Sentinel workspace or tuned against production data.
 
 ## 5. Security and Privacy
 
-All testing must use authorised lab environments and synthetic or appropriately sanitised data. No employer logs, credentials, customer details, or confidential information will be uploaded to this repository.
+All testing uses authorised lab environments and synthetic or appropriately sanitised data. No employer logs, credentials, customer details, or confidential information are uploaded to this repository.
