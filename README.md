@@ -17,7 +17,7 @@ A hands-on portfolio of threat-detection queries written in Kusto Query Language
 | Detection | MITRE ATT&CK | Status |
 |---|---|---|
 | [Password Spray](detections/password-spray.kql) | T1110.003 Password Spraying | Tested on synthetic data: [results](docs/password-spray-test-results.md) |
-| [Suspicious Sign-in Activity](detections/suspicious-signins.kql) | T1078 Valid Accounts | Query created; test results to be added |
+| [Suspicious Sign-in Activity](detections/suspicious-signins.kql) | T1078 Valid Accounts | Tested on synthetic data: [results](docs/suspicious-signins-test-results.md) |
 | Suspicious MFA Activity | T1556.006 Modify Authentication Process | Planned |
 | Suspicious Mailbox Forwarding Rule | T1114.003 Email Forwarding Rule | Planned |
 | Privileged Role Activation Outside Hours (PIM) | T1078.004 Cloud Accounts | Planned |
@@ -42,6 +42,21 @@ A hands-on portfolio of threat-detection queries written in Kusto Query Language
 **Known false positives:** shared corporate NAT or VPN egress IPs, misconfigured legacy clients retrying with stale passwords, vulnerability scanners.
 
 **Limitations:** thresholds are illustrative and need tuning against real sign-in volume.
+
+## Example: Suspicious Sign-in After Repeated Failures
+
+**Objective:** identify a successful sign-in that follows repeated failures for the same user from the same IP address, a possible sign of a guessed or compromised password.
+
+**Data source:** Microsoft Entra ID `SigninLogs`
+
+**Logic:**
+- Join failed and successful sign-ins on user and IP address.
+- Keep failures that occurred in the 30 minutes before the success.
+- Flag cases with at least 5 failures.
+
+**Testing:** 7 synthetic scenarios (2 true positives, 5 near-misses including window boundaries), all returning the expected result. See the [test results](docs/suspicious-signins-test-results.md) and the [test data](tests/suspicious-signins-test.kql).
+
+**Known false positives:** users who mistype a password several times then succeed, and legacy clients retrying with a stale password.
 
 ## How to test
 
