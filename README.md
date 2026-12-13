@@ -1,63 +1,62 @@
 # Microsoft Sentinel KQL Detections
 
-A hands-on cybersecurity portfolio focused on threat detection, security monitoring, and incident investigation using Microsoft Sentinel and Kusto Query Language (KQL).
+A hands-on portfolio of threat-detection queries written in Kusto Query Language (KQL) for Microsoft Sentinel, mapped to the MITRE ATT&CK framework and tested against synthetic data.
 
-This project demonstrates my development of practical detection engineering and SOC analyst skills, with detections mapped to the MITRE ATT&CK framework.
+> **Testing status:** queries use Microsoft Entra ID `SigninLogs` field names and are written for Sentinel. They have been validated against synthetic data in Azure Data Explorer (lab only). They have not yet been deployed to a live Sentinel workspace or tuned against production data.
 
 ## Tools and Technologies
 
-- Microsoft Sentinel
 - Kusto Query Language (KQL)
-- Microsoft Entra ID Sign-in Logs
-- Microsoft Defender XDR (planned)
-- MITRE ATT&CK Framework
+- Azure Data Explorer (test environment)
+- Microsoft Sentinel (target platform)
+- Microsoft Entra ID sign-in logs
+- MITRE ATT&CK
 
 ## Detection Library
 
 | Detection | MITRE ATT&CK | Status |
 |---|---|---|
-| [Password Spray Detection](detections/password-spray.kql) | T1110.003 – Password Spraying | Query created |
-| Suspicious Sign-in Activity | T1078 – Valid Accounts | Planned |
-| Suspicious MFA Activity | T1556.006 – Modify Authentication Process | Planned |
-| Suspicious PowerShell Execution | T1059.001 – PowerShell | Planned |
+| [Password Spray](detections/password-spray.kql) | T1110.003 Password Spraying | Tested on synthetic data: [results](docs/password-spray-test-results.md) |
+| [Suspicious Sign-in Activity](detections/suspicious-signins.kql) | T1078 Valid Accounts | Query created; test results to be added |
+| Suspicious MFA Activity | T1556.006 Modify Authentication Process | Planned |
+| Suspicious Mailbox Forwarding Rule | T1114.003 Email Forwarding Rule | Planned |
+| Privileged Role Activation Outside Hours (PIM) | T1078.004 Cloud Accounts | Planned |
+| Suspicious PowerShell Execution | T1059.001 PowerShell | Planned |
 
-## First Detection: Password Spraying
+## Example: Password Spray
 
-**Objective:** Identify potential password-spraying activity against multiple user accounts from the same source IP address.
+**Objective:** identify one source IP failing sign-in against many different accounts in a short window.
 
 **Data source:** Microsoft Entra ID `SigninLogs`
 
-**Detection logic:**
-- Analyse failed sign-in attempts within 15-minute windows.
-- Identify IP addresses targeting at least 10 distinct users.
-- Flag windows containing at least 20 failed sign-in attempts.
+**Logic:**
+- Group failed sign-ins into 15-minute windows per source IP.
+- Flag windows with at least 20 failures across at least 10 distinct accounts.
 
-**Investigation approach:**
-1. Review the source IP address and targeted accounts.
-2. Check for successful sign-ins following failed attempts.
-3. Investigate unusual locations, devices, and authentication patterns.
-4. Review related security alerts and determine whether escalation is required.
+**Investigation steps:**
+1. Review the source IP and the targeted accounts.
+2. Check for a successful sign-in from the same IP after the failures.
+3. Review location, device and authentication details for those sign-ins.
+4. Decide: contain (reset credentials, revoke sessions, block IP), tune, or close.
 
-**Limitations:** This detection is an illustrative example. It has not yet been validated against a production or lab dataset and may require tuning to reduce false positives.
+**Known false positives:** shared corporate NAT or VPN egress IPs, misconfigured legacy clients retrying with stale passwords, vulnerability scanners.
 
-## Project Goals
+**Limitations:** thresholds are illustrative and need tuning against real sign-in volume.
 
-- Develop practical KQL threat-detection queries.
-- Understand authentication attacks and suspicious activity.
-- Map detections to MITRE ATT&CK techniques.
-- Document investigation steps and false-positive considerations.
-- Test and improve detection logic using authorised lab data.
+## How to test
 
-## About Me
+See [docs/testing-guide.md](docs/testing-guide.md).
 
-I am an IT professional with five years of experience in systems support and Microsoft 365 administration, currently developing my skills in security operations and threat detection.
+## Related lab
 
-**Certifications:**
-- Microsoft Certified: Security Operations Analyst Associate (SC-200)
-- Microsoft 365 Certified: Administrator Expert
+- Suricata IDS lab (network detection, Wireshark analysis, tuning): *add link once pushed*
 
-My career goal is to transition into a cybersecurity analyst or security engineering role.
+## About
+
+I am an IT professional with five years of experience in systems support and Microsoft 365 administration, building hands-on skills in security operations and detection engineering.
+
+**Certification:** Microsoft Certified: Security Operations Analyst Associate (SC-200), July 2026.
 
 ## Disclaimer
 
-This repository is an independent learning and portfolio project. It contains no employer information, confidential logs, credentials, or production security data. All examples are intended for authorised security testing and educational purposes.# sentinel-kql-detections
+This is an independent learning project. It contains no employer information, confidential logs, credentials or production data. All test data is synthetic.
